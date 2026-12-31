@@ -281,3 +281,13 @@ label("\textbf{G}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 // label, narrower
 pair labelPos = (60+pWidth_broad + 0.10*pWidth_broad,-30+pWidth_broad/2);
 label(rotate(90)*"Narrower", labelPos, E, fontsize(12));
+
+
+// vertical colorbar
+real[] ticks = {-1, -0.5, 0, 0.5, 1};
+for (int tickIdx = 0; tickIdx < ticks.length; ++tickIdx) {
+
+  drawSquareMatrix(squareMatrix, (100,0+pWidth_narrow*tickIdx), pWidth_narrow, colorMap);
+  label("$" + string(ticks[tickIdx]) + "$", (110,0+pWidth_narrow*tickIdx), W, fontsize(12));
+}
+label(rotate(90)*"effect [a.u.]", (110, 0), E, fontsize(12));
