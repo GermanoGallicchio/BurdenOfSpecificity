@@ -1,6 +1,7 @@
 import stats;
 
 unitsize(1mm);
+real hatchLag = 5; // spacing between diagonal lines in the hatched pattern
 
 // color map from color brewer https://colorbrewer2.org/?type=diverging&scheme=RdBu&n=5
 pen[] colorMap = {RGB(5, 113, 176), 
@@ -10,15 +11,19 @@ pen[] colorMap = {RGB(5, 113, 176),
                 RGB(202, 0, 32)};
 
 // some line types
-pen thicker = linewidth(1) + black;
-pen thinner = linewidth(0.2) + gray(0.6);
+pen thicker  = linewidth(1) + black;
+pen thinner  = linewidth(0.3) + gray(0.6);
 
-// data
+
+// a test matrix, jsut for debugging to check all colors are fine
 real[][] M_test = {{1,0.5,0,-0.5,-1},
               {1,0.5,0,-0.5,-1},
               {0.5,0.5,0.5,0.5,0.5},
               {1,0.5,0,-0.5,-1},
               {1,0.5,0,-0.5,-1}};
+
+// central cell as a matrix
+real[][] M_center = {{0.5}};
 
 // matrix A
 real[][] M_A = {{0,0,0,0,0},
@@ -27,7 +32,7 @@ real[][] M_A = {{0,0,0,0,0},
               {0,0,0,0,0},
               {0,0,0,0,0}};
 real M_A_center = M_A[2][2];
-if (M_A_center!=0.5) {
+if (M_A_center!=M_center[0][0]) {
 	write("matrix A center differs from 0.5");
 }
 
@@ -103,33 +108,71 @@ if (M_G_center!=M_A_center) {
 
 
 
+// function to draw the grid
 void drawSquareMatrix(real[][] squareMatrix, pair xy_0, real pWidth, pen[] palette){
 	// xy_0 // origin
 	// pWidth // width/height of the matrix
   	real nCells = squareMatrix.length; // num of rows of hopefully square matrix
   	real cWidth = pWidth/squareMatrix.length; // width/height of each cell
 
-  	// paths
-	//path boxCanvas = box((-50,-50), (50,50));
-	//path boxSquare = box((xy_0.x,xy_0.y), (pWidth,pWidth));
-	
-  
 
-  	// draw each cell
+  	// grid coordinates
+  	real y_a = xy_0.y;
+	real y_b = xy_0.y+pWidth;
+	real x_a = xy_0.x;
+	real x_b = xy_0.x+pWidth;
+	path boxGrid = box((x_a,y_a),(x_b,y_b));
+
+
+	draw(boxGrid,thinner);
+
+	// draw each cell
 	for (int yIdx = 0; yIdx < nCells; ++yIdx) {
-  		for (int xIdx = 0; xIdx < nCells; ++xIdx) {
-    
-    		real y_a = xy_0.y+(nCells-1-yIdx)*cWidth;
-    		real y_b = xy_0.y+(nCells-yIdx)*cWidth;
-    		real x_a = xy_0.x+xIdx*cWidth;
-    		real x_b = xy_0.x+(xIdx+1)*cWidth;
-    		path boxCell = box((x_a,y_a),(x_b,y_b));
-    		int colorIdx = 2+(round(2*squareMatrix[yIdx][xIdx]));
+		for (int xIdx = 0; xIdx < nCells; ++xIdx) {
+
+			real y_a = xy_0.y+(nCells-1-yIdx)*cWidth;
+			real y_b = xy_0.y+(nCells-yIdx)*cWidth;
+			real x_a = xy_0.x+xIdx*cWidth;
+			real x_b = xy_0.x+(xIdx+1)*cWidth;
+			path boxCell = box((x_a,y_a),(x_b,y_b));
+			int colorIdx = 2+(round(2*squareMatrix[yIdx][xIdx]));
 			filldraw(boxCell,palette[colorIdx], thinner);
-  		}
-    }
+		}
+	}
+
+
 }
 
+
+
+// function to draw the grid, hatched
+void drawSquareMatrixHatched(pair xy_0, real pWidth){
+	// xy_0 // origin
+	// pWidth // width/height of the matrix
+
+
+  	// grid coordinates
+  	real y_a = xy_0.y;
+	real y_b = xy_0.y+pWidth;
+	real x_a = xy_0.x;
+	real x_b = xy_0.x+pWidth;
+
+	picture p;
+	path boxGridHatched = box((x_a,y_a),(x_b,y_b));
+
+
+  	// draw perimeter and/or diagonal lines (hatched profile)
+	for (real lIdx = -pWidth; lIdx < pWidth; lIdx += hatchLag) {
+		draw(p,(lIdx+x_a,y_a)--(lIdx+x_b,y_b), thinner);
+	}
+	clip(p,boxGridHatched);
+	add(p);
+	draw(boxGridHatched,thinner);
+
+}
+
+
+// function to draw the outline of cell(s)
 void drawOutline(pair xy_0, pair idx, real cWidth, real nCells) {
 	// xy_0 is the bottom left origin of the matrix
 	// idx is the position of the cell
@@ -146,30 +189,37 @@ void drawOutline(pair xy_0, pair idx, real cWidth, real nCells) {
 
 
 
+
 real pWidth_broad = 25; // width of bigger grids A, B, C, D and outline of E, F, G
 real pWidth_narrow = pWidth_broad / M_A.length; // width of smaller grids E, F, G
 
 
 // matrix A
 pair matrixPos = (-50,-10);
-real[][] squareMatrix = M_A;
-drawSquareMatrix(squareMatrix, matrixPos, pWidth_broad, colorMap);
-drawOutline(matrixPos,(2,2),pWidth_broad/squareMatrix.length, 1);
+real[][] squareMatrix = M_center;
+drawSquareMatrixHatched(matrixPos, pWidth_broad);
+drawSquareMatrix(squareMatrix, matrixPos+(2,2)*pWidth_narrow, pWidth_narrow, colorMap);
+drawOutline(matrixPos,(2,2),pWidth_narrow/squareMatrix.length, 1);
 label("\textbf{A}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 label("$d_1$", (matrixPos.x+pWidth_broad/2,matrixPos.y), S);
 label("$d_2$", (matrixPos.x,matrixPos.y+pWidth_broad/2), W);
 
 
+
 // matrix B
 pair matrixPos = (0,10);
 real[][] squareMatrix = M_B;
+//drawSquareMatrixHatched(matrixPos, pWidth_broad);
 drawSquareMatrix(squareMatrix, matrixPos, pWidth_broad, colorMap);
 drawOutline(matrixPos,(2,2),pWidth_broad/squareMatrix.length, 1);
 label("\textbf{B}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 
+
+
 // matrix C
 pair matrixPos = (30,10);
 real[][] squareMatrix = M_C;
+//drawSquareMatrixHatched(matrixPos, pWidth_broad);
 drawSquareMatrix(squareMatrix, matrixPos, pWidth_broad, colorMap);
 drawOutline(matrixPos,(2,2),pWidth_broad/squareMatrix.length, 1);
 label("\textbf{C}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
@@ -177,6 +227,7 @@ label("\textbf{C}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 // matrix D
 pair matrixPos = (60,10);
 real[][] squareMatrix = M_D;
+//drawSquareMatrixHatched(matrixPos, pWidth_broad);
 drawSquareMatrix(squareMatrix, matrixPos, pWidth_broad, colorMap);
 drawOutline(matrixPos,(2,2),pWidth_broad/squareMatrix.length, 1);
 label("\textbf{D}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
@@ -184,40 +235,29 @@ label("\textbf{D}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 
 
 
-// matrix E (background)
-pair matrixPos = (0,-30);
-real[][] squareMatrix = M_A*0;
-drawSquareMatrix(squareMatrix, matrixPos, pWidth_broad, colorMap);
-
-// matrix E (foreground)
+// matrix E
 pair matrixPos = (0,-30);
 real[][] squareMatrix = M_E;
+drawSquareMatrixHatched(matrixPos, pWidth_broad);
 drawSquareMatrix(squareMatrix, matrixPos+(2,2)*pWidth_narrow, pWidth_narrow, colorMap);
 drawOutline(matrixPos,(2,2),pWidth_narrow, 1);
 label("\textbf{E}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 
-// matrix F (background)
-pair matrixPos = (30,-30);
-real[][] squareMatrix = M_A*0;
-drawSquareMatrix(squareMatrix, matrixPos, pWidth_broad, colorMap);
-
-// matrix F (foreground)
+// matrix F
 pair matrixPos = (30,-30);
 real[][] squareMatrix = M_F;
+drawSquareMatrixHatched(matrixPos, pWidth_broad);
 drawSquareMatrix(squareMatrix, matrixPos+(2,2)*pWidth_narrow, pWidth_narrow, colorMap);
 drawOutline(matrixPos,(2,2),pWidth_narrow, 1);
 label("\textbf{F}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 
-// matrix G (background)
-pair matrixPos = (60,-30);
-real[][] squareMatrix = M_A*0;
-drawSquareMatrix(squareMatrix, matrixPos, pWidth_broad, colorMap);
-
-// matrix G (foreground)
+// matrix G
 pair matrixPos = (60,-30);
 real[][] squareMatrix = M_G;
+drawSquareMatrixHatched(matrixPos, pWidth_broad);
 drawSquareMatrix(squareMatrix, matrixPos+(2,2)*pWidth_narrow, pWidth_narrow, colorMap);
 drawOutline(matrixPos,(2,2),pWidth_narrow, 1);
 label("\textbf{G}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
+
 
 
