@@ -1,7 +1,7 @@
 import stats;
 
 unitsize(1mm);
-real hatchLag = 5; // spacing between diagonal lines in the hatched pattern
+real hatchLag = 2.5; // spacing between diagonal lines in the hatched pattern
 
 // color map from color brewer https://colorbrewer2.org/?type=diverging&scheme=RdBu&n=5
 pen[] colorMap = {RGB(5, 113, 176), 
@@ -195,7 +195,7 @@ real pWidth_narrow = pWidth_broad / M_A.length; // width of smaller grids E, F, 
 
 
 // matrix A
-pair matrixPos = (-50,-10);
+pair matrixPos = (-60,-10);
 real[][] squareMatrix = M_center;
 drawSquareMatrixHatched(matrixPos, pWidth_broad);
 drawSquareMatrix(squareMatrix, matrixPos+(2,2)*pWidth_narrow, pWidth_narrow, colorMap);
@@ -203,6 +203,21 @@ drawOutline(matrixPos,(2,2),pWidth_narrow/squareMatrix.length, 1);
 label("\textbf{A}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 label("$d_1$", (matrixPos.x+pWidth_broad/2,matrixPos.y), S);
 label("$d_2$", (matrixPos.x,matrixPos.y+pWidth_broad/2), W);
+
+//arrow, broader
+pair a = (-60+pWidth_broad+pWidth_broad*0.10 , -10+pWidth_broad/2+pWidth_broad*0.10);
+pair b = (0 - pWidth_broad*0.10 ,10+pWidth_broad/2 -pWidth_broad*0.10);
+draw(a--b, linewidth(0.5), Arrow(5));
+label(rotate(degrees(b-a))*"\shortstack{part of a\\broader profile}", (a+b)/2,  fontsize(12));
+
+
+
+//arrow, narrower
+pair a = (-60+pWidth_broad+pWidth_broad*0.10 , -10+pWidth_broad/2-pWidth_broad*0.10);
+pair b = (0 - pWidth_broad*0.10 ,-30+pWidth_broad/2 +pWidth_broad*0.10);
+draw(a--b, linewidth(0.5), Arrow(5));
+label(rotate(degrees(b-a))*"\shortstack{summary of a\\narrower profile}", (a+b)/2,  fontsize(12));
+
 
 
 
@@ -232,7 +247,9 @@ drawSquareMatrix(squareMatrix, matrixPos, pWidth_broad, colorMap);
 drawOutline(matrixPos,(2,2),pWidth_broad/squareMatrix.length, 1);
 label("\textbf{D}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 
-
+// label, broader
+pair labelPos = (60+pWidth_broad + 0.10*pWidth_broad,10+pWidth_broad/2);
+label(rotate(90)*"Broader", labelPos, E, fontsize(12));
 
 
 // matrix E
@@ -261,3 +278,6 @@ label("\textbf{G}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
 
 
 
+// label, narrower
+pair labelPos = (60+pWidth_broad + 0.10*pWidth_broad,-30+pWidth_broad/2);
+label(rotate(90)*"Narrower", labelPos, E, fontsize(12));
