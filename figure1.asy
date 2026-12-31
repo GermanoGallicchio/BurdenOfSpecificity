@@ -32,12 +32,12 @@ void drawSquareMatrix(real[][] squareMatrix, pair xy_0, real pWidth, pen[] palet
 	// xy_0 // origin
 	// pWidth // width/height of the matrix
   	real nCells = squareMatrix.length; // num of rows of hopefully square matrix
-  	real cWidth = pWidth/M_test.length; // width/height of each cell
+  	real cWidth = pWidth/squareMatrix.length; // width/height of each cell
 
   	// paths
 	//path boxCanvas = box((-50,-50), (50,50));
-	path boxSquare = box((xy_0.x,xy_0.y), (pWidth,pWidth));
-	path boxCCell = box((xy_0.x+2*cWidth,xy_0.y+2*cWidth), (xy_0.x+3*cWidth,xy_0.y+3*cWidth));
+	//path boxSquare = box((xy_0.x,xy_0.y), (pWidth,pWidth));
+	
   
 
   	// draw each cell
@@ -54,13 +54,27 @@ void drawSquareMatrix(real[][] squareMatrix, pair xy_0, real pWidth, pen[] palet
   		}
     }
   
-  	// draw central cell thicker
+  	
+}
+
+void drawOutline(pair xy_0, real cWidth) {
+  	real y_a = xy_0.y;
+  	real y_b = xy_0.y+cWidth;
+  	real x_a = xy_0.x;
+  	real x_b = xy_0.x+cWidth;
+  	path boxCCell = box((x_a,y_a), (x_b,y_b));
+  // draw central cell thicker
   	draw(boxCCell,thicker);
 }
 
 
 drawSquareMatrix(M_C, (0,0), 22, colorMap);
+drawOutline((22/5,22/5),22/M_C.length);
 drawSquareMatrix(M_D, (30,0), 22, colorMap);
+  
+//draw(boxCanvas);
+
+
 
 
 
