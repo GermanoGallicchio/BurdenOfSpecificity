@@ -1,3 +1,4 @@
+texpreamble("\usepackage[T1]{fontenc}\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}\DeclareSymbolFont{operators}{OT1}{phv}{m}{n}");
 import stats;
 
 unitsize(1mm);
@@ -201,22 +202,22 @@ drawSquareMatrixHatched(matrixPos, pWidth_broad);
 drawSquareMatrix(squareMatrix, matrixPos+(2,2)*pWidth_narrow, pWidth_narrow, colorMap);
 drawOutline(matrixPos,(2,2),pWidth_narrow/squareMatrix.length, 1);
 label("\textbf{A}", (matrixPos.x,matrixPos.y+pWidth_broad),NE);
-label("$d_1$", (matrixPos.x+pWidth_broad/2,matrixPos.y), S);
-label("$d_2$", (matrixPos.x,matrixPos.y+pWidth_broad/2), W);
+label("\textit{d}$_1$", (matrixPos.x+pWidth_broad/2,matrixPos.y), S);
+label("\textit{d}$_2$", (matrixPos.x,matrixPos.y+pWidth_broad/2), W);
 
 //arrow, broader
-pair a = (-60+pWidth_broad+pWidth_broad*0.10 , -10+pWidth_broad/2+pWidth_broad*0.10);
+pair a = (-60+pWidth_broad+pWidth_broad*0.10 , -10+pWidth_broad/2+pWidth_broad*0.20);
 pair b = (0 - pWidth_broad*0.10 ,10+pWidth_broad/2 -pWidth_broad*0.10);
 draw(a--b, linewidth(0.5), Arrow(5));
-label(rotate(degrees(b-a))*"\shortstack{part of a\\broader profile}", (a+b)/2,  fontsize(12));
+label(rotate(degrees(b-a))*"\shortstack{part of a\\[3pt]broader profile}", (a+b)/2,  fontsize(12));
 
 
 
 //arrow, narrower
-pair a = (-60+pWidth_broad+pWidth_broad*0.10 , -10+pWidth_broad/2-pWidth_broad*0.10);
+pair a = (-60+pWidth_broad+pWidth_broad*0.10 , -10+pWidth_broad/2-pWidth_broad*0.20);
 pair b = (0 - pWidth_broad*0.10 ,-30+pWidth_broad/2 +pWidth_broad*0.10);
 draw(a--b, linewidth(0.5), Arrow(5));
-label(rotate(degrees(b-a))*"\shortstack{summary of a\\narrower profile}", (a+b)/2,  fontsize(12));
+label(rotate(degrees(b-a))*"\shortstack{summary of a\\[3pt]narrower profile}", (a+b)/2,  fontsize(12));
 
 
 
@@ -283,11 +284,23 @@ pair labelPos = (60+pWidth_broad + 0.10*pWidth_broad,-30+pWidth_broad/2);
 label(rotate(90)*"Narrower", labelPos, E, fontsize(12));
 
 
+
 // vertical colorbar
 real[] ticks = {-1, -0.5, 0, 0.5, 1};
+
 for (int tickIdx = 0; tickIdx < ticks.length; ++tickIdx) {
 
-  drawSquareMatrix(squareMatrix, (100,0+pWidth_narrow*tickIdx), pWidth_narrow, colorMap);
-  label("$" + string(ticks[tickIdx]) + "$", (110,0+pWidth_narrow*tickIdx), W, fontsize(12));
+	real M_one[][] = {{ticks[tickIdx]}};
+	drawSquareMatrix(M_one, (99,-10+pWidth_narrow*tickIdx), pWidth_narrow, colorMap);
+
+	label("$" + string(ticks[tickIdx]) + "$", (104,-10+pWidth_narrow*tickIdx+pWidth_narrow/2), E, fontsize(12));
 }
-label(rotate(90)*"effect [a.u.]", (110, 0), E, fontsize(12));
+label(rotate(90)*"effect (a.u.)", (117.5, -10+pWidth_broad/2), E, fontsize(12));
+
+
+// hatched cell legend
+pair matrixPos = (99,-20);
+drawSquareMatrixHatched(matrixPos, pWidth_narrow);
+
+label("not",      (104,-20+pWidth_narrow), E, fontsize(12));
+label("examined", (104,-20), E, fontsize(12));
