@@ -291,16 +291,18 @@ real[] ticks = {-1, -0.5, 0, 0.5, 1};
 for (int tickIdx = 0; tickIdx < ticks.length; ++tickIdx) {
 
 	real M_one[][] = {{ticks[tickIdx]}};
-	drawSquareMatrix(M_one, (99,-10+pWidth_narrow*tickIdx), pWidth_narrow, colorMap);
+	drawSquareMatrix(M_one, (98,-10+pWidth_narrow*tickIdx), pWidth_narrow, colorMap);
 
-	label("$" + string(ticks[tickIdx]) + "$", (104,-10+pWidth_narrow*tickIdx+pWidth_narrow/2), E, fontsize(12));
+	label("$" + string(ticks[tickIdx]) + "$", (103,-10+pWidth_narrow*tickIdx+pWidth_narrow/2), E, fontsize(12));
 }
-label(rotate(90)*"effect (a.u.)", (117.5, -10+pWidth_broad/2), E, fontsize(12));
+label(rotate(90)*"effect (a.u.)", (116.5, -10+pWidth_broad/2), E, fontsize(12));
 
 
 // hatched cell legend
-pair matrixPos = (99,-20);
+pair matrixPos = (98,-20);
 drawSquareMatrixHatched(matrixPos, pWidth_narrow);
 
-label("not",      (104,-20+pWidth_narrow), E, fontsize(12));
-label("examined", (104,-20), E, fontsize(12));
+label("not",      (103,-20+pWidth_narrow), E, fontsize(12));
+label("examined", (103,-20), E, fontsize(12));
+
+postscript("[ /Title (Figure 1) /Author (Germano Gallicchio) /Creator (Asymptote " + VERSION + ") /DOCINFO pdfmark");
